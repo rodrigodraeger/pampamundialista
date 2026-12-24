@@ -2,7 +2,7 @@
 
 Suite de juegos y generadores web de la **Subsecretaría de Juventudes de La Pampa** para vivir el Mundial 2026. Todo es HTML/CSS/JS vanilla, **sin build, sin login, sin servidor**: cada pieza es un archivo `.html` independiente que se puede abrir solo, compartir solo o usar offline. Mobile-first.
 
-🔗 **En vivo:** https://juventudlapampa.github.io/pampa-juega/
+🔗 **En vivo:** https://rodrigodraeger.github.io/pampamundialista/
 
 ## Cómo usar
 
