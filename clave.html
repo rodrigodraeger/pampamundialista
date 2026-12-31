@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Entrada con contraseña</title>
+<style>
+body { margin: 0; padding: 14vh 24px 24px; background: #2F4A5C; color: #FFFFFF; font: 19px/1.45 "Palatino Linotype", Palatino, "Book Antiqua", serif; }
+form { max-width: 340px; margin-left: max(0px, 12vw); }
+h1 { font-size: 27px; margin: 0 0 18px; }
+label { display: block; margin-bottom: 6px; }
+input, button { font: inherit; box-sizing: border-box; border-radius: 5px; padding: 10px 12px; }
+input { width: 100%; border: 2px solid #FFFFFF; background: #FFFFFF; color: #1E2F3B; }
+button { margin-top: 12px; border: 0; background: #F2D16B; color: #1E2F3B; cursor: pointer; }
+:focus-visible { outline: 3px solid #F2D16B; outline-offset: 2px; }
+button:focus-visible { outline-color: #FFFFFF; }
+#aviso { min-height: 1.5em; }
+</style>
+</head>
+<body>
+<form id="f">
+<h1>Este juego tiene contraseña</h1>
+<label for="c">Contraseña</label>
+<input id="c" type="password" autocomplete="current-password" autocapitalize="none" required autofocus>
+<button>Entrar</button>
+<p id="aviso" role="alert"></p>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var aviso = document.getElementById('aviso');
+  aviso.textContent = 'Revisando...';
+  var llave = await crypto.subtle.importKey('raw', new TextEncoder().encode(document.getElementById('c').value.trim()), 'PBKDF2', false, ['deriveBits']);
+  var sal = Uint8Array.from('94631dbb82620281bdf72601e3512f73'.match(/../g), function (x) { return parseInt(x, 16); });
+  var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: 600000 }, llave, 256);
+  var hash = Array.from(new Uint8Array(bits), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  if (hash !== '5953a645a26b5305699223e4d8c5f84861fb0546826b95f7c1cfcc3d71a0ccee') {
+    aviso.textContent = 'Esa no es la contraseña. Fijate en las mayúsculas.';
+    return;
+  }
+  localStorage.setItem('clave_juegos', hash);
+  var destino = new URL(new URLSearchParams(location.search).get('volver') || './', location.href);
+  location.replace(destino.origin === location.origin ? destino.href : './');
+});
+</script>
+</body>
+</html>
